@@ -9,7 +9,7 @@ A support team must route employee issues to qualified agents. Multiple agents c
 
 Employees 11 and 12 can browse active services and create or read their own cases. Agents 21 and 22 see cases for enabled routes and their own assigned work. Administrator 31 maintains services and routes. Auditor 41 reads all scoped records. Only eligible agents claim and only the owner resolves.
 
-Department 1 IT has service 11 NET Network with response 60 minutes and 12 VPN Remote Access with response 120. Department 2 Facilities has no service. Agent 21 covers both. Agent 22 covers NET only. Freeze submission at 10:00 Manila on 15 June 2026. Bamboo NET has 30 minutes and only Bamboo has service 199. Cedar has departments but no services or cases. All unqualified examples start in Acacia. Reset before each independent scenario. Use three isolated MySQL schemas. Credentials, routing, audit writer, lookups and authenticated sessions are supplied in the future starter.
+Department 1 IT has service 11 NET Network with response 60 minutes and 12 VPN Remote Access with response 120. Department 2 Facilities has no service. Agent 21 covers both. Agent 22 covers NET only. Freeze submission at 10:00 Manila on 15 June 2026. Bamboo NET has 30 minutes and only Bamboo has service 199. Cedar has departments but no services or cases. All unqualified examples start in Acacia. Reset before each independent scenario. Use three isolated MySQL schemas. Credentials, routing, audit writer, lookups and authenticated sessions are supplied in the starter.
 
 ## Data dictionary
 

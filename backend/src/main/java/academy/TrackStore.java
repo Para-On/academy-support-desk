@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.*;
 
+/** Supplied helpers for the SD workflow. Learner rules stay in your own service code. */
 @Repository
 class TrackStore {
     private final JdbcTemplate db;
@@ -21,6 +22,11 @@ class TrackStore {
     void blocked(String sql, Object... params) {
         if (!db.queryForList(sql,params).isEmpty()) throw new Problem(409,"DEPENDENT_RECORD");
     }
+    static String name(String value, String field) {
+        String v = value == null ? "" : value.strip();
+        if (v.length() < 2 || v.length() > 100) throw Problem.field(field, "2 to 100 characters");
+        return v;
+    }
 
     @Transactional(propagation=Propagation.MANDATORY)
     void audit(Actor actor, String entity, long id, String action, int delta) {
@@ -28,6 +34,7 @@ class TrackStore {
                 actor.id(),entity,id,action,delta);
     }
 
+    /** Locks one case row and refuses anything that is no longer OPEN. Call it first in a claim. */
     @Transactional(propagation=Propagation.MANDATORY)
     Map<String,Object> lockOpen(long id) {
         var record=row("select * from cases where id=? for update",id);
@@ -35,21 +42,23 @@ class TrackStore {
         return record;
     }
 
-
     static final Instant NOW=Instant.parse("2026-06-15T02:00:00Z");
     static Instant deadline(int responseMinutes) { return NOW.plusSeconds(responseMinutes*60L); }
-    record Edit(String name,int responseMinutes) {}
+    record Edit(String name,Integer responseMinutes) {}
     record Change(Boolean enabled) {}
     void allowRead(Actor actor,long id) {}
     void edit(long id,Edit e) {
-        check(e.name()!=null && e.name().strip().length()>=2 && e.responseMinutes()>=15 && e.responseMinutes()<=480 && e.responseMinutes()%15==0);
-        db.update("update services set name=?,response_minutes=? where id=?",e.name().strip(),e.responseMinutes(),id);
+        String name = name(e.name(), "name");
+        Integer minutes = e.responseMinutes();
+        if (minutes == null || minutes < 15 || minutes > 480 || minutes % 15 != 0)
+            throw Problem.field("responseMinutes", "15 to 480 in steps of 15");
+        db.update("update services set name=?,response_minutes=? where id=?",name,minutes,id);
     }
     void checkDeactivation(long id) {
         blocked("select id from cases where service_id=? and status<>'RESOLVED'",id);
     }
     void change(long id,Map<String,Object> old,Change e) {
-        check(e.enabled()!=null);
+        if (e.enabled()==null) throw Problem.field("enabled", "true or false");
         if (!e.enabled()) blocked("select id from cases where service_id=? and owner_id=? and status='ASSIGNED'",old.get("service_id"),old.get("agent_id"));
         db.update("update routes set enabled=? where id=?",e.enabled(),id);
     }
@@ -57,20 +66,37 @@ class TrackStore {
         actor.require("agent");
         return db.queryForList("select c.* from cases c join routes r on c.service_id=r.service_id where r.agent_id=? and (r.enabled=1 or c.owner_id=?)",actor.id(),actor.id());
     }
+
+    /**
+     * Locks the route row for one service and agent and returns it, or empty when there is none.
+     * It decides nothing: read its enabled column yourself before claiming.
+     */
     @Transactional(propagation=Propagation.MANDATORY)
-    void writeDecision(long id,Actor actor) {
-        actor.require("agent");
-        var entry=lockOpen(id);
-        if(db.queryForList("select id from routes where service_id=? and agent_id=? and enabled=1 for update",entry.get("service_id"),actor.id()).isEmpty())
-            throw new Problem(403,"FORBIDDEN");
+    Optional<Map<String,Object>> lockRoute(long serviceId, long agentId) {
+        return db.queryForList("select * from routes where service_id=? and agent_id=? for update",serviceId,agentId)
+                .stream().findFirst();
+    }
+
+    /**
+     * Supplied assignment writer • Marks the case ASSIGNED to the actor, stamps claimedAt and records one event.
+     * It checks nothing: pass the row returned by lockOpen, after your role and route checks,
+     * inside the same transaction.
+     */
+    @Transactional(propagation=Propagation.MANDATORY)
+    void writeDecision(Map<String,Object> lockedCase, Actor actor) {
+        long id=((Number)lockedCase.get("id")).longValue();
         db.update("update cases set status='ASSIGNED',owner_id=?,claimed_at=utc_timestamp(6) where id=?",actor.id(),id);
+        Faults.check("decision");
         audit(actor,"cases",id,"ASSIGNED",0);
     }
+
+    /** Supplied resolve action. Only the current owner resolves an ASSIGNED case. */
     void other(long id,Actor actor,String resolution) {
-        check(resolution!=null && resolution.strip().length()>=10 && resolution.strip().length()<=300);
+        String r = resolution == null ? "" : resolution.strip();
+        if (r.length() < 10 || r.length() > 300) throw Problem.field("resolution", "10 to 300 characters");
         var entry=row("select owner_id,status from cases where id=? for update",id);
         if(!Integer.toString(actor.id()).equals(String.valueOf(entry.get("owner_id")))) throw new Problem(403,"FORBIDDEN");
         if(!"ASSIGNED".equals(entry.get("status"))) throw new Problem(409,"ALREADY_DECIDED");
-        db.update("update cases set status='RESOLVED',resolved_at=utc_timestamp(6),resolution=? where id=?",resolution.strip(),id);
+        db.update("update cases set status='RESOLVED',resolved_at=utc_timestamp(6),resolution=? where id=?",r,id);
     }
 }
