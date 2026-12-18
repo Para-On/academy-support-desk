@@ -30,7 +30,7 @@ Use the common /api prefix. GET /services and GET /services/{id} serve the direc
 
 **SD-03** • POST /cases needs serviceId, subject of 5–100 trimmed characters and details of 10–500. Set OPEN and compute dueAt by adding calendar minutes to the server submission time. Reject an identical normalized subject for the same requester and service while unresolved. Use a unique active marker.
 
-**SD-04** • POST /cases/{id}/claim takes an empty body. Reject extra owner fields. Lock or conditionally update an OPEN case. Require enabled routing. Store the signed-in agent, ASSIGNED and claimedAt. A second claim conflicts. A disabled or unrelated agent cannot claim.
+**SD-04** • POST /cases/{id}/claim takes an empty body. Reject extra owner fields. Lock or conditionally update an OPEN case. Require enabled routing. Store the signed-in agent, ASSIGNED and claimedAt. A second claim conflicts. A disabled or unrelated agent cannot claim: return 409 ROUTE_NOT_ENABLED and leave the case OPEN.
 
 **SD-05** • POST /cases/{id}/resolve requires current owner and resolution of 10–300 trimmed characters. Set RESOLVED and resolvedAt. No reopening. GET /cases supports status and overdue. Overdue means unresolved and now strictly after dueAt. Route changes never transfer ownership.
 

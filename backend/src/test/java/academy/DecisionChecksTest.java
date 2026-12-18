@@ -52,8 +52,8 @@ class DecisionChecksTest {
         // SD-AC06: agent 22 has no route for VPN, so the claim is refused and nothing changes.
         long vpn = fx.openCase("acacia", 12, 12, "VPN refuses login");
         var refused = sam.post("/cases/" + vpn + "/claim", null);
-        assertEquals(403, refused.status(), refused.body());
-        assertTrue(refused.body().contains("FORBIDDEN"), refused.body());
+        assertEquals(409, refused.status(), refused.body());
+        assertTrue(refused.body().contains("ROUTE_NOT_ENABLED"), refused.body());
         assertEquals("OPEN", fx.status("acacia", vpn));
         assertNull(fx.owner("acacia", vpn));
         assertEquals(1, lab.count("acacia", "select count(*) from events"));

@@ -119,7 +119,7 @@ class TrainingApi {
     Object decide(@SessionAttribute Actor actor, @PathVariable long id) {
         // T23: add and test a server role check here before enabling the action.
         // T20: lock with store.lockOpen(id) and store.lockRoute(serviceId, agentId), check the route is
-        //      enabled, then call store.writeDecision(lockedCase, actor).
+        //      enabled (if not, 409 ROUTE_NOT_ENABLED, SD-04), then call store.writeDecision(lockedCase, actor).
         throw Problem.exercise("T20");
     }
 
