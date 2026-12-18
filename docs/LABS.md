@@ -18,7 +18,7 @@ Trace the supplied loop, solve one Java and one JavaScript exercise, query a sma
 
 ### T02 • Open a first pull request
 
-Clone and run the supplied app. In docs/setup- document a verified startup check and recovery from one local error.
+Clone and run the supplied app. In docs/setup-notes.md, document a verified startup check and recovery from one local error.
 
 **Acceptance** • Both services respond. Branch starts from main. Diff contains only the intended note and no local config. Request one review.
 
@@ -30,7 +30,7 @@ Clone and run the supplied app. In docs/setup- document a verified startup check
 
 ### T03 • Resolve two edits and recover work
 
-Pair on a practice remote. Branch from main, stash a local edit, sync, preserve both edits in one conflict, then revert a seeded shared mistake. Explain the PR. Watch a personal rebase demonstration.
+Pair on a disposable practice remote: run scripts/practice-remote.sh, one author per clone. Branch from main, stash a local edit, sync, preserve both edits in one conflict, then revert a seeded shared mistake. Explain the PR. Watch a personal rebase demonstration.
 
 **Acceptance** • Status is clean. Both authors’ changes survive, the mistake has a new revert commit and no shared history was rewritten.
 
@@ -50,7 +50,7 @@ Determine overdue from state and fixed integer times. Count unresolved cases by 
 
 ### T05 • Design the SD schema
 
-Diagram the SD model. Write scratch DDL for the department lookup and service directory only. Use the prepared relationship and workflow fixtures.
+Diagram the SD model. Write scratch DDL for the department lookup and service directory only. Then run database/practice/T05-relationship-fixtures.sql for the prepared relationship and workflow fixtures.
 
 **Acceptance** • Build from empty. Show primary and unique keys, reject one duplicate and an invalid reference using the relationship fixture where needed.
 
@@ -58,7 +58,7 @@ Diagram the SD model. Write scratch DDL for the department lookup and service di
 
 ### T06 • Verify domain reports
 
-Join the directory to its lookup. Count active records including an empty group. Use the supplied current-membership view if needed. Update and roll back. Restore a provided dump in a separate sandbox.
+Join the directory to its lookup. Count active records including an empty group. Update and roll back. Restore database/practice/T06-sandbox-dump.sql into the sandbox catalog.
 
 **Acceptance** • Add one empty group. Verify it appears with zero, compare the rollback value and a restored count. Complex reports and query plans are practice only.
 
@@ -70,7 +70,7 @@ Join the directory to its lookup. Count active records including an empty group.
 
 ### T07 • Migrate services
 
-Write one Flyway migration for the service table and map the JPA entity. Use existing lookup and relationship helpers. Verify fresh and populated starts.
+Write one additive migration, V3, that creates a new practice_directory table shaped like the service table, and map a JPA entity to it. Do not recreate or alter the reference service table and do not edit V1 or V2. Verify fresh and populated starts. From T09 your handlers map the reference service table the same way. If startup fails, follow "When something breaks" in the README.
 
 **Acceptance** • Second startup applies nothing. Existing fixtures are preserved. Demonstrate one repository read and explain the key.
 
@@ -98,7 +98,7 @@ Complete create and list handlers with the provided DTO and error mapper. Exerci
 
 ### T10 • Filter services
 
-Implement the lookup filter and q search against active rows. Use the existing paging helper.
+Implement the lookup filter and q search against active rows. Use the supplied Paging.page helper and test records.
 
 **Acceptance** • SD-AC04 • Filter IT by “net” for Network only. Facilities has zero. Verify stable paging.
 
@@ -175,7 +175,7 @@ Finish one route create path in the provided form and API. Add one constraint mi
 
 ### T17 • Test limits for routes
 
-Write one parameterized unit test and one database-backed API test of the route rules. Use the prepared fixture builders.
+Write one parameterized unit test and one database-backed API test of the route rules. Use LabData.reset() and the prepared Fixtures builders.
 
 **Acceptance** • AC05–06. Assert both response and stored effect. Run twice from clean data.
 
@@ -183,7 +183,7 @@ Write one parameterized unit test and one database-backed API test of the route 
 
 ### T18 • Detect a browser regression
 
-Write one Vitest interaction and one Playwright create-to-reload script. Use a prepared login and fixture. Catch the supplied behavior change.
+Write one Vitest interaction and one Playwright create-to-reload script. Use signIn and unique from e2e/lab.js. Catch the one-line behavior change your mentor supplies.
 
 **Acceptance** • AC15. Show a meaningful failing assertion and restored pass without fixed sleeps. No extra scripts for unrelated cases.
 
@@ -203,7 +203,7 @@ Validate subject length after trimming. Complete this validation in the scaffold
 
 ### T20 • Process cases
 
-Check current enabled route and OPEN state on claim. Invoke the supplied assignment writer with the trusted actor. Wire one existing UI control. Add one success and one refusal assertion. Run the prepared race and rollback checks and demonstrate the supplied secondary action.
+Check current enabled route and OPEN state on claim. Invoke the supplied assignment writer with the trusted actor. The supplied writer only writes: lock the record, check the rule and refuse before you call it. Wire one existing UI control. Add one success and one refusal assertion. Remove @Disabled from the prepared race and rollback checks in DecisionChecksTest, run them and demonstrate the supplied secondary action.
 
 **Acceptance** • AC09–11. Two agents racing for one case yield one owner. Its due time stays fixed. Explain the atomic boundary and verify no partial write on failure. Fixed clock, response deadline computation, private queue scope, assignment writer, route dependency check and resolve action. These helpers are provided.
 
@@ -215,7 +215,7 @@ Check current enabled route and OPEN state on claim. Invoke the supplied assignm
 
 ### T21 • Triage three assigned defects
 
-Reproduce the three matched day 11 bugs supplied by the mentor, one per layer. State fixture, expected result, actual result and first failing boundary. Other defects are optional alternatives.
+Reproduce the three day 11 defects your mentor assigns, one per layer. Your mentor adds them to your board or private copy that morning. State fixture, expected result, actual result and first failing boundary.
 
 **Acceptance** • One UI, one API and one SQL failure reproduced. Each cites an acceptance case and a hypothesis.
 
@@ -235,7 +235,7 @@ Make one focused repair per assigned defect. Add a failing regression before eac
 
 ### T23 • Enforce SD permissions
 
-Complete one server role guard on the primary action. Exercise the matching supplied UI and full role matrix. Write one allowed and one denied direct API check.
+Complete one server role guard on the primary action. Exercise the matching supplied UI and full role matrix. Enable the prepared role check in DecisionChecksTest and add one allowed direct API check.
 
 **Acceptance** • SD-AC12 • Check no session, wrong role, allowed role and read-only auditor. Denials never change state or history.
 
@@ -255,7 +255,7 @@ Repair one scoped repository query. Add a missing or private record test. Run ex
 
 ### T25 • Integrate a queue change
 
-Pair on the supplied queue. One person binds a prepared count, the other binds a filter. Resolve a shared heading conflict, review both changes and correct one seeded CI failure. Obtain mentor approval.
+Pair on the queue your mentor adds to a shared private copy. One person binds a prepared count, the other binds a filter. Resolve a shared heading conflict, review both changes and correct one seeded CI failure. Obtain mentor approval.
 
 **Acceptance** • Count respects the actor and company. Both changes survive. Mentor reviews the green PR.
 
@@ -263,7 +263,7 @@ Pair on the supplied queue. One person binds a prepared count, the other binds a
 
 ### T26 • Rehearse release and recovery
 
-Operate the supplied release and recovery scripts in a local sandbox. Record image and schema compatibility first. Rotate operator and verifier.
+Operate scripts/release.sh and scripts/recover.sh locally, as the README lab kit describes. Record image and schema compatibility first. Rotate operator and verifier.
 
 **Acceptance** • AC16. Show health, signed-in read, one persisted action and successful recovery with the same data. No cloud deployment.
 
